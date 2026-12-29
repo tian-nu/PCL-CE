@@ -212,7 +212,11 @@ public partial class PageToolsRoomListViewModel : ViewModelBase
                     MembersText = string.Join(" · ", members);
                 }
 
-                JoinStatus = Lang.Text("Tools.RoomList.Joined");
+                var tunnel = root.TryGetProperty("tunnel", out var tunnelElement)
+                             && tunnelElement.ValueKind == JsonValueKind.True;
+                JoinStatus = tunnel
+                    ? Lang.Text("Tools.RoomList.Joined")
+                    : Lang.Text("Tools.RoomList.JoinedNoTunnel");
                 return;
             }
 

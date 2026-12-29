@@ -3743,6 +3743,7 @@
     <sys:String x:Key="Tools.RoomList.GameAddress">Game address</sys:String>
     <sys:String x:Key="Tools.RoomList.Joining">Joining…</sys:String>
     <sys:String x:Key="Tools.RoomList.Joined">Joined room</sys:String>
+    <sys:String x:Key="Tools.RoomList.JoinedNoTunnel">Entered the room page; the game tunnel has not been established.</sys:String>
     <sys:String x:Key="Tools.RoomList.JoinedNotConnected">Entered the room page; the helper is not connected, so no game tunnel was established.</sys:String>
 
     <!-- Tools.Test.Achievement -->

@@ -3743,6 +3743,7 @@
     <sys:String x:Key="Tools.RoomList.GameAddress">加入游戏地址</sys:String>
     <sys:String x:Key="Tools.RoomList.Joining">正在加入…</sys:String>
     <sys:String x:Key="Tools.RoomList.Joined">已加入房间</sys:String>
+    <sys:String x:Key="Tools.RoomList.JoinedNoTunnel">已进入房间页面；游戏隧道尚未建立。</sys:String>
     <sys:String x:Key="Tools.RoomList.JoinedNotConnected">已进入房间页面；helper 未接入，尚未建立游戏隧道。</sys:String>
 
     <!-- Tools.Test.Achievement -->

@@ -1,5 +1,6 @@
 using Avalonia;
 using Microsoft.Extensions.DependencyInjection;
+using PCL.Core.App;
 using PCL.Core.App.Essentials;
 using PCL.Core.App.IoC;
 using PCL.Core.Platform;
@@ -32,6 +33,8 @@ internal static class Program
 
         AnimationRegistration.Register();
         GameWatcherUiRegistration.Register();
+        RoomDirectoryServer.Start();
+        RoomLobbyHelper.Start();
 
         ApplicationService.Loading = () =>
             new ApplicationHost(() => builder.StartWithClassicDesktopLifetime(args));
