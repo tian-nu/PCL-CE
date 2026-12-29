@@ -75,8 +75,24 @@ public static class RoomSessionManager
     private static readonly SemaphoreSlim _Gate = new(1, 1);
     private static RoomSession? _session;
 
-    public static string RoomListApi =>
-        Environment.GetEnvironmentVariable("MC_ROOM_LIST_API") ?? DefaultRoomListApi;
+    public static string RoomListApi
+    {
+        get
+        {
+            var configured = Environment.GetEnvironmentVariable("MC_ROOM_LIST_API");
+            if (string.IsNullOrWhiteSpace(configured))
+            {
+                configured = Config.Link.RoomListApi;
+            }
+
+            if (string.IsNullOrWhiteSpace(configured))
+            {
+                configured = DefaultRoomListApi;
+            }
+
+            return configured.Trim().TrimEnd('/');
+        }
+    }
 
     public static bool IsActive => _session is not null;
 

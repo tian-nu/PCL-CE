@@ -2715,9 +2715,15 @@
     <sys:String x:Key="Setup.GameLink.Protocol.Preference">协议偏好</sys:String>
     <sys:String x:Key="Setup.GameLink.Protocol.Tcp">TCP</sys:String>
     <sys:String x:Key="Setup.GameLink.Protocol.Tcp.ToolTip">让 EasyTier 优先使用 TCP 进行通信，TCP 通常能带来更好的稳定性</sys:String>
-    <sys:String x:Key="Setup.GameLink.Protocol.Udp">UDP</sys:String>
-    <sys:String x:Key="Setup.GameLink.Protocol.Udp.ToolTip">让 EasyTier 优先使用 UDP 进行通信，UDP 通常能带来更低的通信时延</sys:String>
-    <sys:String x:Key="Setup.GameLink.RestartRequired">修改此处的设置后，需要重新启动大厅以使设置生效。</sys:String>
+<sys:String x:Key="Setup.GameLink.Protocol.Udp">UDP</sys:String>
+<sys:String x:Key="Setup.GameLink.Protocol.Udp.ToolTip">让 EasyTier 优先使用 UDP 进行通信，UDP 通常能带来更低的通信时延</sys:String>
+<sys:String x:Key="Setup.GameLink.RelayServer">中继服务器</sys:String>
+<sys:String x:Key="Setup.GameLink.RelayServer.Hint">留空使用默认公共节点，例如 tcp://1.2.3.4:11010</sys:String>
+<sys:String x:Key="Setup.GameLink.RelayServer.ToolTip">填写 EasyTier 共享节点地址，多个地址用分号分隔，例如：&#xA;tcp://1.2.3.4:11010;udp://1.2.3.4:11010&#xA;&#xA;服务器大厅和普通 PCL 联机都会使用这些节点；留空时使用默认公共节点。修改后需重新创建或加入房间（普通联机大厅需重启）才会生效。</sys:String>
+<sys:String x:Key="Setup.GameLink.RoomListApi">房间目录地址</sys:String>
+<sys:String x:Key="Setup.GameLink.RoomListApi.Hint">留空使用本机内置目录，例如 http://1.2.3.4:8787</sys:String>
+<sys:String x:Key="Setup.GameLink.RoomListApi.ToolTip">填写 mc-room-list 房间目录服务的根地址（不要带 /api/rooms），例如：&#xA;http://1.2.3.4:8787&#xA;&#xA;留空时使用启动器内置的本地目录（http://127.0.0.1:8787）。环境变量 MC_ROOM_LIST_API 优先于此处设置。</sys:String>
+<sys:String x:Key="Setup.GameLink.RestartRequired">修改此处的设置后，需要重新启动大厅以使设置生效。</sys:String>
     <sys:String x:Key="Setup.GameLink.Username">用户名</sys:String>
     <sys:String x:Key="Setup.GameLink.Username.ToolTip">PCL CE 会尽可能使用此处的用户名用于大厅信息展示。&#xA;若留空，则使用 Natayark ID 的用户名。&#xA;&#xA;部分情况下可能始终展示 Natayark ID 用户名，而非此处设置的名称。</sys:String>
 
@@ -3708,7 +3714,7 @@
     <sys:String x:Key="Tools.Test.ServerQuery.Title">瞅眼服务器</sys:String>
     <sys:String x:Key="Tools.Test.Title">百宝箱</sys:String>
     <sys:String x:Key="Tools.RoomList.Title">服务器大厅</sys:String>
-    <sys:String x:Key="Tools.RoomList.Description">读取房间目录（默认 http://127.0.0.1:8787/api/rooms）。专用服务器与 PCL 联机房都由内置 EasyTier 建立连接。</sys:String>
+<sys:String x:Key="Tools.RoomList.Description">读取房间目录（在「设置 → 联机」中配置，默认 http://127.0.0.1:8787/api/rooms）。专用服务器与 PCL 联机房都由内置 EasyTier 建立连接。</sys:String>
     <sys:String x:Key="Tools.RoomList.SearchHint">搜索房间名、版本、整合包…</sys:String>
     <sys:String x:Key="Tools.RoomList.Search">搜索</sys:String>
     <sys:String x:Key="Tools.RoomList.Refresh">刷新</sys:String>

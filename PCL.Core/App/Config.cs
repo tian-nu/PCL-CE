@@ -161,6 +161,11 @@ public static partial class Config
         [ConfigItem<string>("LinkRelayServer", "")] public partial string CustomRelayServer { get; set; }
 
         /// <summary>
+        /// 房间目录服务地址；留空时使用随启动器运行的内置目录。
+        /// </summary>
+        [ConfigItem<string>("LinkRoomListApi", "")] public partial string RoomListApi { get; set; }
+
+        /// <summary>
         /// 传输协议优先策略。
         /// </summary>
         [ConfigItem<LinkProtocolPreference>("LinkProtocolPreference", LinkProtocolPreference.Tcp)] public partial LinkProtocolPreference ProtocolPreference { get; set; }

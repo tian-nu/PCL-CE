@@ -21,6 +21,10 @@ public partial class PageSetupGameLinkViewModel : ViewModelBase
 
     [ObservableProperty] private string _linkUsername = Config.Link.Username;
 
+    [ObservableProperty] private string _customRelayServer = Config.Link.CustomRelayServer;
+
+    [ObservableProperty] private string _roomListApi = Config.Link.RoomListApi;
+
     [ObservableProperty] private bool _netTestEnabled = true;
 
     [ObservableProperty] private int _preferProtocolIndex = (int)Config.Link.ProtocolPreference;
@@ -66,6 +70,16 @@ public partial class PageSetupGameLinkViewModel : ViewModelBase
         Config.Link.Username = value ?? string.Empty;
     }
 
+    partial void OnCustomRelayServerChanged(string value)
+    {
+        Config.Link.CustomRelayServer = value ?? string.Empty;
+    }
+
+    partial void OnRoomListApiChanged(string value)
+    {
+        Config.Link.RoomListApi = value ?? string.Empty;
+    }
+
     partial void OnLatencyFirstModeChanged(bool value)
     {
         Config.Link.UseLatencyFirstMode = value;
@@ -102,6 +116,8 @@ public partial class PageSetupGameLinkViewModel : ViewModelBase
     public void Reload()
     {
         LinkUsername = Config.Link.Username;
+        CustomRelayServer = Config.Link.CustomRelayServer;
+        RoomListApi = Config.Link.RoomListApi;
         LatencyFirstMode = Config.Link.UseLatencyFirstMode;
         PreferProtocolIndex = Math.Clamp((int)Config.Link.ProtocolPreference, 0, 1);
         TryPunchSym = Config.Link.TryPunchSym;

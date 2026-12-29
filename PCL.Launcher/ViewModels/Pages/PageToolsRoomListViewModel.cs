@@ -5,6 +5,7 @@ using System.Net.Http;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using PCL.Core.App;
 using PCL.Core.App.Localization;
 using PCL.Core.Link.Room;
 using PCL.Core.Platform;
@@ -112,8 +113,24 @@ public partial class PageToolsRoomListViewModel : ViewModelBase
         JoinAddress = "—";
     }
 
-    private static string RoomListApi =>
-        Environment.GetEnvironmentVariable("MC_ROOM_LIST_API") ?? DefaultRoomListApi;
+    private static string RoomListApi
+    {
+        get
+        {
+            var configured = Environment.GetEnvironmentVariable("MC_ROOM_LIST_API");
+            if (string.IsNullOrWhiteSpace(configured))
+            {
+                configured = Config.Link.RoomListApi;
+            }
+
+            if (string.IsNullOrWhiteSpace(configured))
+            {
+                configured = DefaultRoomListApi;
+            }
+
+            return configured.Trim().TrimEnd('/');
+        }
+    }
 
     [RelayCommand]
     public async Task RefreshAsync()

@@ -2715,9 +2715,15 @@
     <sys:String x:Key="Setup.GameLink.Protocol.Preference">Protocol preference</sys:String>
     <sys:String x:Key="Setup.GameLink.Protocol.Tcp">TCP</sys:String>
     <sys:String x:Key="Setup.GameLink.Protocol.Tcp.ToolTip">Let EasyTier prefer TCP communication, which usually provides better stability.</sys:String>
-    <sys:String x:Key="Setup.GameLink.Protocol.Udp">UDP</sys:String>
-    <sys:String x:Key="Setup.GameLink.Protocol.Udp.ToolTip">Let EasyTier prefer UDP communication, which usually provides lower latency.</sys:String>
-    <sys:String x:Key="Setup.GameLink.RestartRequired">A lobby restart is required for changes on this page to take effect.</sys:String>
+<sys:String x:Key="Setup.GameLink.Protocol.Udp">UDP</sys:String>
+<sys:String x:Key="Setup.GameLink.Protocol.Udp.ToolTip">Let EasyTier prefer UDP communication, which usually provides lower latency.</sys:String>
+<sys:String x:Key="Setup.GameLink.RelayServer">Relay server</sys:String>
+<sys:String x:Key="Setup.GameLink.RelayServer.Hint">Leave empty for default public nodes, e.g. tcp://1.2.3.4:11010</sys:String>
+<sys:String x:Key="Setup.GameLink.RelayServer.ToolTip">EasyTier shared node addresses, separated by semicolons, for example:&#xA;tcp://1.2.3.4:11010;udp://1.2.3.4:11010&#xA;&#xA;Used by the server lobby and regular PCL multiplayer. Leave empty to use the default public nodes. Recreate or rejoin a room for changes to take effect (restart the regular lobby).</sys:String>
+<sys:String x:Key="Setup.GameLink.RoomListApi">Room directory URL</sys:String>
+<sys:String x:Key="Setup.GameLink.RoomListApi.Hint">Leave empty for the built-in local directory; e.g. http://1.2.3.4:8787</sys:String>
+<sys:String x:Key="Setup.GameLink.RoomListApi.ToolTip">Root URL of the mc-room-list service (without /api/rooms), for example:&#xA;http://1.2.3.4:8787&#xA;&#xA;Leave empty to use the launcher's built-in local directory (http://127.0.0.1:8787). The MC_ROOM_LIST_API environment variable takes precedence over this setting.</sys:String>
+<sys:String x:Key="Setup.GameLink.RestartRequired">A lobby restart is required for changes on this page to take effect.</sys:String>
     <sys:String x:Key="Setup.GameLink.Username">Username</sys:String>
     <sys:String x:Key="Setup.GameLink.Username.ToolTip">PCL CE will try to use this username for lobby display.&#xA;If left blank, the Natayark ID username will be used.&#xA;&#xA;In some cases, the Natayark ID username may still be displayed instead of the name set here.</sys:String>
 
@@ -3708,7 +3714,7 @@
     <sys:String x:Key="Tools.Test.ServerQuery.Title">Check server</sys:String>
     <sys:String x:Key="Tools.Test.Title">Utilities</sys:String>
     <sys:String x:Key="Tools.RoomList.Title">Server lobby</sys:String>
-    <sys:String x:Key="Tools.RoomList.Description">Reads the room directory (default http://127.0.0.1:8787/api/rooms). Dedicated servers and PCL lobby rooms are connected through the built-in EasyTier integration.</sys:String>
+<sys:String x:Key="Tools.RoomList.Description">Reads the room directory (configure it in Settings → Multiplayer; default http://127.0.0.1:8787/api/rooms). Dedicated servers and PCL lobby rooms are connected through the built-in EasyTier integration.</sys:String>
     <sys:String x:Key="Tools.RoomList.SearchHint">Search room, version, modpack…</sys:String>
     <sys:String x:Key="Tools.RoomList.Search">Search</sys:String>
     <sys:String x:Key="Tools.RoomList.Refresh">Refresh</sys:String>

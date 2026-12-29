@@ -18,7 +18,7 @@
                                Theme="Yellow"
                                Text="{loc:Loc Setup.GameLink.RestartRequired}" />
                     <Grid ColumnDefinitions="Auto,8,*"
-                          RowDefinitions="28,8,28,4,28,28,28,28">
+                          RowDefinitions="28,8,28,8,28,8,28,4,28,28,28,28">
                         <TextBlock Grid.Row="0"
                                    VerticalAlignment="Center"
                                    Margin="0,0,25,0"
@@ -43,26 +43,46 @@
                                                ToolTip.Tip="{loc:Loc Setup.GameLink.Protocol.Udp.ToolTip}" />
                         </ui:MyComboBox>
 
+                        <TextBlock Grid.Row="4"
+                                   VerticalAlignment="Center"
+                                   Text="{loc:Loc Setup.GameLink.RelayServer}" />
+                        <ui:MyTextBox x:Name="TextRelayServer"
+                                      Grid.Row="4"
+                                      Grid.Column="2"
+                                      Text="{Binding CustomRelayServer, Mode=TwoWay}"
+                                      HintText="{loc:Loc Setup.GameLink.RelayServer.Hint}"
+                                      ToolTip.Tip="{loc:Loc Setup.GameLink.RelayServer.ToolTip}" />
+
+                        <TextBlock Grid.Row="6"
+                                   VerticalAlignment="Center"
+                                   Text="{loc:Loc Setup.GameLink.RoomListApi}" />
+                        <ui:MyTextBox x:Name="TextRoomListApi"
+                                      Grid.Row="6"
+                                      Grid.Column="2"
+                                      Text="{Binding RoomListApi, Mode=TwoWay}"
+                                      HintText="{loc:Loc Setup.GameLink.RoomListApi.Hint}"
+                                      ToolTip.Tip="{loc:Loc Setup.GameLink.RoomListApi.ToolTip}" />
+
                         <ui:MyCheckBox x:Name="CheckLatencyFirstMode"
-                                       Grid.Row="4"
+                                       Grid.Row="8"
                                        Grid.ColumnSpan="3"
                                        Checked="{Binding LatencyFirstMode, Mode=TwoWay}"
                                        Text="{loc:Loc Setup.GameLink.LatencyFirstMode}"
                                        ToolTip.Tip="{loc:Loc Setup.GameLink.LatencyFirstMode.ToolTip}" />
                         <ui:MyCheckBox x:Name="CheckTryPunchSym"
-                                       Grid.Row="5"
+                                       Grid.Row="9"
                                        Grid.ColumnSpan="3"
                                        Checked="{Binding TryPunchSym, Mode=TwoWay}"
                                        Text="{loc:Loc Setup.GameLink.PortGuessNat}"
                                        ToolTip.Tip="{loc:Loc Setup.GameLink.PortGuessNat.ToolTip}" />
                         <ui:MyCheckBox x:Name="CheckEnableIPv6"
-                                       Grid.Row="6"
+                                       Grid.Row="10"
                                        Grid.ColumnSpan="3"
                                        Checked="{Binding EnableIPv6, Mode=TwoWay}"
                                        Text="{loc:Loc Setup.GameLink.EnableIPv6}"
                                        ToolTip.Tip="{loc:Loc Setup.GameLink.EnableIPv6.ToolTip}" />
                         <ui:MyCheckBox x:Name="CheckEnableCliOutput"
-                                       Grid.Row="7"
+                                       Grid.Row="11"
                                        Grid.ColumnSpan="3"
                                        Checked="{Binding EnableCliOutput, Mode=TwoWay}"
                                        Text="{loc:Loc Setup.GameLink.CliDebugOutput}"
