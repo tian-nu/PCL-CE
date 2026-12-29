@@ -35,6 +35,10 @@
                                          Command="{Binding RefreshCommand}"
                                          Text="{loc:Loc Tools.RoomList.Refresh}" />
                         </Grid>
+                        <ui:MyButton MinWidth="120"
+                                     HorizontalAlignment="Left"
+                                     Command="{Binding ShowCreateCommand}"
+                                     Text="{loc:Loc Tools.RoomList.Create}" />
                         <TextBlock Text="{loc:Loc Tools.RoomList.Hint}"
                                    Opacity="0.62" />
                         <TextBlock Text="{Binding Status}"
@@ -124,6 +128,62 @@
                         </ListBox>
                     </StackPanel>
 
+                    <StackPanel IsVisible="{Binding IsCreateVisible}"
+                                Spacing="10">
+                        <TextBlock Text="{loc:Loc Tools.RoomList.CreateTitle}"
+                                   FontSize="18"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="{loc:Loc Tools.RoomList.CreateHint}"
+                                   TextWrapping="Wrap"
+                                   Opacity="0.72" />
+                        <TextBlock Text="{loc:Loc Tools.RoomList.CreateName}" />
+                        <ui:MyTextBox Text="{Binding CreateName}"
+                                      HintText="{loc:Loc Tools.RoomList.CreateNameHint}" />
+                        <Grid ColumnDefinitions="*,*"
+                              ColumnSpacing="12">
+                            <StackPanel Grid.Column="0"
+                                        Spacing="6">
+                                <TextBlock Text="{loc:Loc Tools.RoomList.CreateVersion}" />
+                                <ui:MyTextBox Text="{Binding CreateVersion}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1"
+                                        Spacing="6">
+                                <TextBlock Text="{loc:Loc Tools.RoomList.CreateModpack}" />
+                                <ui:MyTextBox Text="{Binding CreateModpack}"
+                                              HintText="{loc:Loc Tools.RoomList.CreateModpackHint}" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*"
+                              ColumnSpacing="12">
+                            <StackPanel Grid.Column="0"
+                                        Spacing="6">
+                                <TextBlock Text="{loc:Loc Tools.RoomList.CreatePort}" />
+                                <ui:MyTextBox Text="{Binding CreatePort}"
+                                              HintText="{loc:Loc Tools.RoomList.CreatePortHint}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1"
+                                        Spacing="6">
+                                <TextBlock Text="{loc:Loc Tools.RoomList.CreateMaxPlayers}" />
+                                <ui:MyTextBox Text="{Binding CreateMaxPlayers}" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="{loc:Loc Tools.RoomList.CreateDescription}" />
+                        <ui:MyTextBox Text="{Binding CreateDescription}"
+                                      HintText="{loc:Loc Tools.RoomList.CreateDescriptionHint}" />
+                        <TextBlock Text="{Binding CreateStatus}"
+                                   TextWrapping="Wrap"
+                                   Opacity="0.8" />
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="10">
+                            <ui:MyButton MinWidth="120"
+                                         Command="{Binding CreateRoomCommand}"
+                                         Text="{loc:Loc Tools.RoomList.CreateSubmit}" />
+                            <ui:MyButton MinWidth="120"
+                                         Command="{Binding CancelCreateCommand}"
+                                         Text="{loc:Loc Tools.RoomList.CreateCancel}" />
+                        </StackPanel>
+                    </StackPanel>
+
                     <StackPanel IsVisible="{Binding IsInfoVisible}"
                                 Spacing="10">
                         <TextBlock Text="{loc:Loc Tools.RoomList.RoomInfo}"
@@ -142,7 +202,7 @@
                                    Opacity="0.72"
                                    TextWrapping="Wrap" />
                         <Grid ColumnDefinitions="Auto,*"
-                              RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                              RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
                               ColumnSpacing="18"
                               RowSpacing="6">
                             <TextBlock Grid.Row="0"
@@ -183,6 +243,13 @@
                                        Text="{Binding SelectedRoom.AddressText}"
                                        FontFamily="Consolas"
                                        TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="5"
+                                       Grid.Column="0"
+                                       Text="{loc:Loc Tools.RoomList.Kind}"
+                                       Foreground="{DynamicResource ColorBrushGray4}" />
+                            <TextBlock Grid.Row="5"
+                                       Grid.Column="1"
+                                       Text="{Binding SelectedRoom.KindText}" />
                         </Grid>
                         <StackPanel Orientation="Horizontal"
                                     Spacing="10">
@@ -240,7 +307,7 @@
                                          Text="{loc:Loc Tools.RoomList.CopyAddress}" />
                             <ui:MyButton MinWidth="120"
                                          Command="{Binding LeaveCommand}"
-                                         Text="{loc:Loc Tools.RoomList.Leave}" />
+                                         Text="{Binding LeaveButtonText}" />
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>

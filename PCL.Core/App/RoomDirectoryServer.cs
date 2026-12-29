@@ -448,7 +448,7 @@ public static class RoomDirectoryServer
         var allowed = new HashSet<string>
         {
             "name", "host", "version", "modpack", "address", "port",
-            "players", "maxPlayers", "description", "tags", "joinCode", "visibility"
+            "players", "maxPlayers", "description", "tags", "joinCode", "visibility", "kind"
         };
         foreach (var property in input.EnumerateObject())
         {
@@ -542,6 +542,29 @@ public static class RoomDirectoryServer
             }
 
             room.Visibility = visibility;
+        }
+
+        if (!partial || Has("kind"))
+        {
+            var kind = "server";
+            if (input.TryGetProperty("kind", out var kindElement) && kindElement.ValueKind != JsonValueKind.Null)
+            {
+                if (kindElement.ValueKind != JsonValueKind.String)
+                {
+                    error = "kind must be server or pcl";
+                    return false;
+                }
+
+                kind = kindElement.GetString() ?? "server";
+            }
+
+            if (kind != "server" && kind != "pcl")
+            {
+                error = "kind must be server or pcl";
+                return false;
+            }
+
+            room.Kind = kind;
         }
 
         if (!partial || Has("tags"))
@@ -862,6 +885,7 @@ public static class RoomDirectoryServer
         public List<string> Tags { get; set; } = [];
         public string JoinCode { get; set; } = string.Empty;
         public string Visibility { get; set; } = "public";
+        public string Kind { get; set; } = "server";
         public long CreatedAt { get; set; }
         public long UpdatedAt { get; set; }
         public long ExpiresAt { get; set; }
@@ -884,6 +908,7 @@ public static class RoomDirectoryServer
                 Tags = [.. Tags],
                 JoinCode = JoinCode,
                 Visibility = Visibility,
+                Kind = Kind,
                 CreatedAt = CreatedAt,
                 UpdatedAt = UpdatedAt,
                 ExpiresAt = ExpiresAt

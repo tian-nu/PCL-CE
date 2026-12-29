@@ -5,6 +5,7 @@ using PCL.Core.Link.Scaffolding.Exceptions;
 using PCL.Core.Link.Scaffolding.Server;
 using PCL.Core.App;
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using PCL.Core.IO.Net;
@@ -21,7 +22,8 @@ public static class ScaffoldingFactory
     /// <exception cref="FailedToGetPlayerException">Thrown if failed to get host player info.</exception>
     /// <exception cref="InvalidOperationException">Failed to get EasyTier Info.</exception>
     public static async Task<ScaffoldingClientEntity> CreateClientAsync
-        (string playerName, string lobbyCode, LobbyType from, CancellationToken ct = default)
+        (string playerName, string lobbyCode, LobbyType from, CancellationToken ct = default,
+            bool allowRelay = false, IReadOnlyList<string>? extraPeers = null)
     {
         var machineId = Utils.Secret.Identify.LauncherId;
 
@@ -30,7 +32,7 @@ public static class ScaffoldingFactory
             throw new ArgumentException("Invalid lobby code.", nameof(lobbyCode));
         }
 
-        var etEntity = _CreateEasyTierEntity(info, 0, 0, false);
+        var etEntity = _CreateEasyTierEntity(info, 0, 0, false, allowRelay, extraPeers);
         etEntity.Launch();
 
         try
@@ -79,12 +81,16 @@ public static class ScaffoldingFactory
     /// <param name="playerName">Game player name.</param>
     /// <returns></returns>
     /// <exception cref="InvalidOperationException">Fialed to launch EasyTier Core.</exception>
-    public static ScaffoldingServerEntity CreateServer(int mcPort, string playerName)
+    public static ScaffoldingServerEntity CreateServer(
+        int mcPort,
+        string playerName,
+        bool allowRelay = false,
+        IReadOnlyList<string>? extraPeers = null)
     {
         var context = ScaffoldingServerContext.Create(playerName, mcPort);
         var scfPort = NetworkHelper.NewTcpPort();
 
-        var etEntity = _CreateEasyTierEntity(context.UserLobbyInfo, mcPort, scfPort, true);
+        var etEntity = _CreateEasyTierEntity(context.UserLobbyInfo, mcPort, scfPort, true, allowRelay, extraPeers);
         var res = etEntity.Launch();
         if (res != 0)
         {
@@ -96,8 +102,14 @@ public static class ScaffoldingFactory
         return new ScaffoldingServerEntity(server, etEntity);
     }
 
-    private static EasyTierEntity _CreateEasyTierEntity(LobbyInfo lobby, int mcPort, int port, bool asHost) =>
-        new(lobby, mcPort, port, asHost);
+    private static EasyTierEntity _CreateEasyTierEntity(
+        LobbyInfo lobby,
+        int mcPort,
+        int port,
+        bool asHost,
+        bool allowRelay = false,
+        IReadOnlyList<string>? extraPeers = null) =>
+        new(lobby, mcPort, port, asHost, allowRelay, extraPeers);
 }
 
 public record ScaffoldingClientEntity(ScaffoldingClient Client, EasyTierEntity EasyTier, EasyPlayerInfo HostInfo);

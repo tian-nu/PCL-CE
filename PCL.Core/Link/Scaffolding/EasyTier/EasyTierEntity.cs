@@ -48,6 +48,8 @@ public class EasyTierEntity
 
     private readonly int _rpcPort;
     private readonly int _scfPort;
+    private readonly bool _allowRelay;
+    private readonly IReadOnlyList<string> _extraPeers;
 
     /// <summary>
     ///     Constructor of EasyTierEntity
@@ -56,16 +58,22 @@ public class EasyTierEntity
     /// <param name="minecraftPort">Minecraft port.</param>
     /// <param name="scfPort">The server port.</param>
     /// <param name="asHost">Indicates whether the entity acts as a host.</param>
+    /// <param name="allowRelay">Whether relay fallback is allowed. When false, EasyTier is started with <c>--p2p-only</c>.</param>
+    /// <param name="extraPeers">Additional EasyTier peer addresses to append to the built-in relay list.</param>
     /// <exception cref="FileNotFoundException">Thrown if EasyTier was broken.</exception>
     public EasyTierEntity(
         LobbyInfo lobby,
         int minecraftPort,
         int scfPort,
-        bool asHost)
+        bool asHost,
+        bool allowRelay = false,
+        IReadOnlyList<string>? extraPeers = null)
     {
         Lobby = lobby;
         MinecraftPort = minecraftPort;
         _scfPort = scfPort;
+        _allowRelay = allowRelay;
+        _extraPeers = extraPeers ?? [];
         State = EtState.Stopped;
 
         var existEntities = Process.GetProcessesByName(
@@ -193,7 +201,7 @@ public class EasyTierEntity
             .Add("machine-id", Identify.LauncherId)
             .Add("rpc-portal", _rpcPort.ToString())
             .Add("private-mode", "true")
-            .AddFlag("p2p-only");
+            .AddFlagIf(!_allowRelay, "p2p-only");
 
 
         if (asHost)
@@ -218,7 +226,9 @@ public class EasyTierEntity
         foreach (var address in ETRelay
                      .RelayList
                      .Select(static x => x.Url)
-                     .Concat(_fallbackNodeLinks))
+                     .Concat(_fallbackNodeLinks)
+                     .Concat(_extraPeers)
+                     .Distinct(StringComparer.OrdinalIgnoreCase))
             args.Add("p", address);
 
         process.StartInfo.Arguments = args.GetResult();
@@ -384,6 +394,49 @@ public class EasyTierEntity
         }
 
         return localPort;
+    }
+
+    /// <summary>
+    ///     Waits until a peer with the given virtual IPv4 address is visible to this EasyTier instance.
+    /// </summary>
+    /// <param name="targetIp">Target virtual IPv4 address.</param>
+    /// <param name="timeout">Maximum time to wait.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The peer information, or <c>null</c> when the timeout expires.</returns>
+    public async Task<EasyPlayerInfo?> WaitForPeerAsync(
+        string targetIp,
+        TimeSpan timeout,
+        CancellationToken ct = default)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            ct.ThrowIfCancellationRequested();
+
+            if (State == EtState.Stopped)
+            {
+                return null;
+            }
+
+            try
+            {
+                var players = await _GetPlayersAsync().ConfigureAwait(false);
+                var peer = players.Players?
+                    .FirstOrDefault(item => string.Equals(item.Ip, targetIp, StringComparison.Ordinal));
+                if (peer is not null)
+                {
+                    return peer;
+                }
+            }
+            catch (ArgumentException ex)
+            {
+                LogWrapper.Warn(ex, "EasyTier", "读取 EasyTier 对等节点信息失败，继续重试");
+            }
+
+            await Task.Delay(1000, ct).ConfigureAwait(false);
+        }
+
+        return null;
     }
 
     private async Task _GetCliOutputDebugAsync()

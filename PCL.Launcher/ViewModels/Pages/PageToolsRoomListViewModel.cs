@@ -2,11 +2,11 @@
 
 using System.Collections.ObjectModel;
 using System.Net.Http;
-using System.Net.Http.Json;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PCL.Core.App.Localization;
+using PCL.Core.Link.Room;
 using PCL.Core.Platform;
 using PCL.Core.ViewModel;
 
@@ -16,14 +16,14 @@ public enum LobbyViewMode
 {
     List,
     Info,
-    Joined
+    Joined,
+    Create
 }
 
 /// <summary>服务器大厅页：列表、房间信息、加入后的房间详情。</summary>
 public partial class PageToolsRoomListViewModel : ViewModelBase
 {
     private const string DefaultRoomListApi = "http://127.0.0.1:8787";
-    private const string DefaultHelperApi = "http://127.0.0.1:8788";
 
     private static readonly HttpClient Http = new()
     {
@@ -52,6 +52,30 @@ public partial class PageToolsRoomListViewModel : ViewModelBase
     [ObservableProperty]
     public partial LobbyViewMode ViewMode { get; set; } = LobbyViewMode.List;
 
+    [ObservableProperty]
+    public partial bool IsHosting { get; set; }
+
+    [ObservableProperty]
+    public partial string CreateName { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string CreateVersion { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string CreateModpack { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string CreatePort { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string CreateMaxPlayers { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string CreateDescription { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string CreateStatus { get; set; } = string.Empty;
+
     public RoomListItem SelectedRoom
     {
         get => _selectedRoom;
@@ -73,6 +97,12 @@ public partial class PageToolsRoomListViewModel : ViewModelBase
 
     public bool IsJoinedVisible => ViewMode == LobbyViewMode.Joined;
 
+    public bool IsCreateVisible => ViewMode == LobbyViewMode.Create;
+
+    public string LeaveButtonText => IsHosting
+        ? Lang.Text("Tools.RoomList.CloseRoom")
+        : Lang.Text("Tools.RoomList.Leave");
+
     public PageToolsRoomListViewModel()
     {
         Status = Lang.Text("Tools.RoomList.Loading");
@@ -84,9 +114,6 @@ public partial class PageToolsRoomListViewModel : ViewModelBase
 
     private static string RoomListApi =>
         Environment.GetEnvironmentVariable("MC_ROOM_LIST_API") ?? DefaultRoomListApi;
-
-    private static string HelperApi =>
-        Environment.GetEnvironmentVariable("MC_ROOM_HELPER_API") ?? DefaultHelperApi;
 
     [RelayCommand]
     public async Task RefreshAsync()
@@ -171,10 +198,136 @@ public partial class PageToolsRoomListViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    public void Leave()
+    public async Task LeaveAsync()
     {
+        try
+        {
+            await RoomSessionManager.LeaveAsync().ConfigureAwait(true);
+        }
+        catch (Exception ex)
+        {
+            JoinStatus = Lang.Text("Tools.RoomList.LeaveFailed", ex.Message);
+            return;
+        }
+
+        IsHosting = false;
         JoinStatus = string.Empty;
         ViewMode = LobbyViewMode.List;
+        await LoadRoomsAsync().ConfigureAwait(true);
+    }
+
+    [RelayCommand]
+    public void ShowCreate()
+    {
+        if (string.IsNullOrWhiteSpace(CreateName))
+        {
+            CreateName = Lang.Text("Tools.RoomList.CreateDefaultName");
+        }
+
+        if (string.IsNullOrWhiteSpace(CreateVersion))
+        {
+            CreateVersion = "1.21.1";
+        }
+
+        if (string.IsNullOrWhiteSpace(CreatePort))
+        {
+            CreatePort = "25565";
+        }
+
+        if (string.IsNullOrWhiteSpace(CreateMaxPlayers))
+        {
+            CreateMaxPlayers = "8";
+        }
+
+        CreateStatus = string.Empty;
+        ViewMode = LobbyViewMode.Create;
+    }
+
+    [RelayCommand]
+    public void CancelCreate()
+    {
+        CreateStatus = string.Empty;
+        ViewMode = LobbyViewMode.List;
+    }
+
+    [RelayCommand]
+    public async Task CreateRoomAsync()
+    {
+        if (string.IsNullOrWhiteSpace(CreateName))
+        {
+            CreateStatus = Lang.Text("Tools.RoomList.CreateNameRequired");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(CreateVersion))
+        {
+            CreateStatus = Lang.Text("Tools.RoomList.CreateVersionRequired");
+            return;
+        }
+
+        if (!int.TryParse(CreatePort.Trim(), out var port) || port is < 1 or > 65535)
+        {
+            CreateStatus = Lang.Text("Tools.RoomList.CreatePortInvalid");
+            return;
+        }
+
+        if (!int.TryParse(CreateMaxPlayers.Trim(), out var maxPlayers) || maxPlayers is < 1 or > 10000)
+        {
+            CreateStatus = Lang.Text("Tools.RoomList.CreateMaxPlayersInvalid");
+            return;
+        }
+
+        if (IsBusy)
+        {
+            return;
+        }
+
+        State = AsyncState.Loading;
+        CreateStatus = Lang.Text("Tools.RoomList.CreateWorking");
+        try
+        {
+            var result = await RoomSessionManager
+                .CreatePclRoomAsync(new PclRoomCreationOptions
+                {
+                    Name = CreateName.Trim(),
+                    Version = CreateVersion.Trim(),
+                    Modpack = CreateModpack.Trim(),
+                    Port = port,
+                    MaxPlayers = maxPlayers,
+                    Description = CreateDescription.Trim(),
+                    Visibility = "public"
+                })
+                .ConfigureAwait(true);
+
+            IsHosting = true;
+            SelectedRoom = new RoomListItem
+            {
+                Id = result.RoomId,
+                Name = result.Name,
+                Host = RoomSessionManager.GetDefaultPlayerName(),
+                Version = CreateVersion.Trim(),
+                Modpack = CreateModpack.Trim(),
+                Players = 1,
+                MaxPlayers = maxPlayers,
+                Address = result.Address,
+                JoinCode = result.JoinCode,
+                Kind = "pcl",
+                Members = [RoomSessionManager.GetDefaultPlayerName()],
+                Description = CreateDescription.Trim()
+            };
+            MembersText = RoomSessionManager.GetDefaultPlayerName();
+            JoinAddress = result.Address;
+            JoinStatus = Lang.Text("Tools.RoomList.Hosting");
+            ViewMode = LobbyViewMode.Joined;
+        }
+        catch (Exception ex)
+        {
+            CreateStatus = Lang.Text("Tools.RoomList.CreateFailed", ex.Message);
+        }
+        finally
+        {
+            State = AsyncState.Ready;
+        }
     }
 
     [RelayCommand]
@@ -184,47 +337,31 @@ public partial class PageToolsRoomListViewModel : ViewModelBase
         MembersText = room.MembersText;
         JoinAddress = room.AddressText;
         JoinStatus = Lang.Text("Tools.RoomList.Joining");
+        IsHosting = false;
         ViewMode = LobbyViewMode.Joined;
 
         try
         {
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-            using var response = await Http.PostAsJsonAsync(
-                    $"{HelperApi.TrimEnd('/')}/api/join",
-                    new { roomId = room.Id },
-                    timeout.Token)
-                .ConfigureAwait(true);
-
-            if (response.IsSuccessStatusCode)
+            var result = await RoomSessionManager.JoinAsync(room.Id).ConfigureAwait(true);
+            if (!string.IsNullOrWhiteSpace(result.Address))
             {
-                var json = await response.Content.ReadAsStringAsync().ConfigureAwait(true);
-                using var document = JsonDocument.Parse(json);
-                var root = document.RootElement;
-                var address = ReadString(root, "address");
-                var members = ReadMembers(root);
-                if (!string.IsNullOrWhiteSpace(address))
-                {
-                    JoinAddress = address;
-                }
-
-                if (members.Count > 0)
-                {
-                    MembersText = string.Join(" · ", members);
-                }
-
-                var tunnel = root.TryGetProperty("tunnel", out var tunnelElement)
-                             && tunnelElement.ValueKind == JsonValueKind.True;
-                JoinStatus = tunnel
-                    ? Lang.Text("Tools.RoomList.Joined")
-                    : Lang.Text("Tools.RoomList.JoinedNoTunnel");
-                return;
+                JoinAddress = result.Address;
             }
 
-            JoinStatus = Lang.Text("Tools.RoomList.JoinedNotConnected");
+            if (result.Members.Count > 0)
+            {
+                MembersText = string.Join(" · ", result.Members);
+            }
+
+            JoinStatus = !result.Tunnel
+                ? Lang.Text("Tools.RoomList.JoinedNoTunnel")
+                : result.Lan
+                    ? Lang.Text("Tools.RoomList.JoinedLan")
+                    : Lang.Text("Tools.RoomList.JoinedDirect");
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            JoinStatus = Lang.Text("Tools.RoomList.JoinedNotConnected");
+            JoinStatus = Lang.Text("Tools.RoomList.JoinFailed", ex.Message);
         }
     }
 
@@ -259,6 +396,12 @@ public partial class PageToolsRoomListViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsListVisible));
         OnPropertyChanged(nameof(IsInfoVisible));
         OnPropertyChanged(nameof(IsJoinedVisible));
+        OnPropertyChanged(nameof(IsCreateVisible));
+    }
+
+    partial void OnIsHostingChanged(bool value)
+    {
+        OnPropertyChanged(nameof(LeaveButtonText));
     }
 
     private void OnSelectedRoomChanged(RoomListItem value)
@@ -270,43 +413,6 @@ public partial class PageToolsRoomListViewModel : ViewModelBase
         JoinAddress = value.AddressText;
     }
 
-    private static string ReadString(JsonElement item, string name)
-    {
-        return item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString() ?? string.Empty
-            : string.Empty;
-    }
-
-    private static List<string> ReadMembers(JsonElement item)
-    {
-        var result = new List<string>();
-        if (!item.TryGetProperty("members", out var members) || members.ValueKind != JsonValueKind.Array)
-        {
-            return result;
-        }
-
-        foreach (var member in members.EnumerateArray())
-        {
-            if (member.ValueKind == JsonValueKind.String)
-            {
-                var name = member.GetString();
-                if (!string.IsNullOrWhiteSpace(name))
-                {
-                    result.Add(name);
-                }
-            }
-            else if (member.ValueKind == JsonValueKind.Object)
-            {
-                var name = ReadString(member, "name");
-                if (!string.IsNullOrWhiteSpace(name))
-                {
-                    result.Add(name);
-                }
-            }
-        }
-
-        return result;
-    }
 }
 
 /// <summary>服务器大厅中的一条房间摘要。</summary>
@@ -334,11 +440,13 @@ public sealed class RoomListItem
 
     public string JoinCode { get; init; } = string.Empty;
 
+    public string Kind { get; init; } = "server";
+
     public IReadOnlyList<string> Members { get; init; } = [];
 
     public string Summary => string.Join(
         " · ",
-        new[] { Version, Modpack, Host }.Where(value => !string.IsNullOrWhiteSpace(value)));
+        new[] { Version, Modpack, Host, KindText }.Where(value => !string.IsNullOrWhiteSpace(value)));
 
     public string VersionText => string.IsNullOrWhiteSpace(Version) ? "—" : Version;
 
@@ -365,6 +473,10 @@ public sealed class RoomListItem
             : Lang.Text("Tools.RoomList.InviteCode", JoinCode);
 
     public string MembersText => Members.Count > 0 ? string.Join(" · ", Members) : "—";
+
+    public string KindText => Kind == "pcl"
+        ? Lang.Text("Tools.RoomList.KindPcl")
+        : Lang.Text("Tools.RoomList.KindServer");
 
     public static RoomListItem FromJson(JsonElement item)
     {
@@ -398,6 +510,7 @@ public sealed class RoomListItem
             Tags = tags,
             Address = ReadString(item, "address"),
             JoinCode = ReadString(item, "joinCode"),
+            Kind = ReadString(item, "kind", "server"),
             Members = members
         };
     }

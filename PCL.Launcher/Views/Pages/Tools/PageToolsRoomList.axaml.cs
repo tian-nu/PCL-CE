@@ -26,7 +26,15 @@ public partial class PageToolsRoomList : MyPageRight
 
     private void OnRoomSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        ViewModel.SelectedRoom = RoomList.SelectedItem as RoomListItem ?? new RoomListItem();
+        if (!ViewModel.IsListVisible)
+        {
+            return;
+        }
+
+        if (RoomList.SelectedItem is RoomListItem room)
+        {
+            ViewModel.SelectedRoom = room;
+        }
     }
 
     private void OnRoomTapped(object? sender, TappedEventArgs e)

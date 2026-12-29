@@ -1,33 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
-using System.Net.Http;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using PCL.Core.Link.Room;
 using PCL.Core.Logging;
 
 namespace PCL.Core.App;
 
 /// <summary>
-/// 服务器大厅的内置本地后端。当前提供 /api/join，负责从房间目录读取房间信息并返回
-/// 加入游戏所需的地址和成员列表；真正的打洞和隧道由后续 helper 接管。
+/// 服务器大厅的内置本地后端，把房间加入/离开请求转交给 <see cref="RoomSessionManager"/>。
 /// </summary>
 public static class RoomLobbyHelper
 {
     private const int Port = 8788;
-    private const string DefaultRoomListApi = "http://127.0.0.1:8787";
-
-    private static readonly HttpClient _Http = new()
-    {
-        Timeout = TimeSpan.FromSeconds(5)
-    };
 
     private static TcpListener? _listener;
 
@@ -92,13 +84,30 @@ public static class RoomLobbyHelper
                 var (method, path, body) = request.Value;
                 if (method == "GET" && path == "/api/health")
                 {
-                    await _WriteResponseAsync(stream, 200, "{\"ok\":true,\"tunnel\":false}").ConfigureAwait(false);
+                    var status = RoomSessionManager.GetStatus();
+                    var health = JsonSerializer.Serialize(new
+                    {
+                        ok = true,
+                        tunnel = status.Active && status.Tunnel,
+                        active = status.Active,
+                        kind = status.Kind,
+                        roomId = status.RoomId,
+                        address = status.Address
+                    });
+                    await _WriteResponseAsync(stream, 200, health).ConfigureAwait(false);
                     return;
                 }
 
                 if (method == "POST" && path == "/api/join")
                 {
                     await _HandleJoinAsync(stream, body).ConfigureAwait(false);
+                    return;
+                }
+
+                if (method == "POST" && path == "/api/leave")
+                {
+                    await RoomSessionManager.LeaveAsync().ConfigureAwait(false);
+                    await _WriteResponseAsync(stream, 200, "{\"ok\":true}").ConfigureAwait(false);
                     return;
                 }
 
@@ -142,70 +151,37 @@ public static class RoomLobbyHelper
             return;
         }
 
-        var roomListApi = Environment.GetEnvironmentVariable("MC_ROOM_LIST_API") ?? DefaultRoomListApi;
-        var url = $"{roomListApi.TrimEnd('/')}/api/rooms/{Uri.EscapeDataString(roomId)}";
-
-        using var response = await _Http.GetAsync(url).ConfigureAwait(false);
-        if (!response.IsSuccessStatusCode)
+        try
         {
-            await _WriteResponseAsync(stream, (int)response.StatusCode, "{\"error\":\"room not found\"}").ConfigureAwait(false);
-            return;
-        }
-
-        var json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
-        using var document = JsonDocument.Parse(json);
-        var root = document.RootElement;
-        if (root.TryGetProperty("room", out var roomElement) && roomElement.ValueKind == JsonValueKind.Object)
-        {
-            root = roomElement;
-        }
-
-        var address = root.TryGetProperty("address", out var addressElement) && addressElement.ValueKind == JsonValueKind.String
-            ? addressElement.GetString() ?? string.Empty
-            : string.Empty;
-        var host = root.TryGetProperty("host", out var hostElement) && hostElement.ValueKind == JsonValueKind.String
-            ? hostElement.GetString() ?? string.Empty
-            : string.Empty;
-
-        var members = new List<string>();
-        if (root.TryGetProperty("members", out var membersElement) && membersElement.ValueKind == JsonValueKind.Array)
-        {
-            foreach (var member in membersElement.EnumerateArray())
+            var result = await RoomSessionManager.JoinAsync(roomId).ConfigureAwait(false);
+            var payload = new
             {
-                if (member.ValueKind == JsonValueKind.String)
-                {
-                    var name = member.GetString();
-                    if (!string.IsNullOrWhiteSpace(name))
-                    {
-                        members.Add(name);
-                    }
-                }
-                else if (member.ValueKind == JsonValueKind.Object
-                         && member.TryGetProperty("name", out var nameElement)
-                         && nameElement.ValueKind == JsonValueKind.String)
-                {
-                    var name = nameElement.GetString();
-                    if (!string.IsNullOrWhiteSpace(name))
-                    {
-                        members.Add(name);
-                    }
-                }
-            }
+                joined = result.Joined,
+                tunnel = result.Tunnel,
+                kind = result.Kind,
+                address = result.Address,
+                members = result.Members,
+                lan = result.Lan
+            };
+            await _WriteResponseAsync(stream, 200, JsonSerializer.Serialize(payload)).ConfigureAwait(false);
         }
-
-        if (members.Count == 0 && !string.IsNullOrWhiteSpace(host))
+        catch (RoomSessionException ex)
         {
-            members.Add(host);
+            await _WriteResponseAsync(
+                    stream,
+                    ex.StatusCode,
+                    JsonSerializer.Serialize(new { error = ex.Message }))
+                .ConfigureAwait(false);
         }
-
-        var result = new
+        catch (Exception ex)
         {
-            joined = true,
-            tunnel = false,
-            address,
-            members
-        };
-        await _WriteResponseAsync(stream, 200, JsonSerializer.Serialize(result)).ConfigureAwait(false);
+            LogWrapper.Warn(ex, "服务器大厅本地后端加入房间失败");
+            await _WriteResponseAsync(
+                    stream,
+                    500,
+                    JsonSerializer.Serialize(new { error = ex.Message }))
+                .ConfigureAwait(false);
+        }
     }
 
     private static async Task<(string Method, string Path, string Body)?> _ReadRequestAsync(NetworkStream stream)
@@ -297,6 +273,9 @@ public static class RoomLobbyHelper
             200 => "OK",
             400 => "Bad Request",
             404 => "Not Found",
+            409 => "Conflict",
+            500 => "Internal Server Error",
+            504 => "Gateway Timeout",
             _ => "Error"
         };
         var payload = Encoding.UTF8.GetBytes(body);
