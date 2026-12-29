@@ -3549,6 +3549,7 @@
 
     <sys:String x:Key="Tools.Error.OperationFailed">工具页操作失败。请查看错误详情。</sys:String>
     <sys:String x:Key="Tools.Left.Lobby">大厅</sys:String>
+    <sys:String x:Key="Tools.Left.RoomList">服务器大厅</sys:String>
     <sys:String x:Key="Tools.Left.Multiplayer">联机</sys:String>
     <sys:String x:Key="Tools.Left.Utilities">奇妙小工具</sys:String>
     <sys:String x:Key="Tools.Left.Utilities.Title">百宝箱</sys:String>
@@ -3706,6 +3707,43 @@
     <sys:String x:Key="Tools.Test.LaunchCount.Title">查看启动计数</sys:String>
     <sys:String x:Key="Tools.Test.ServerQuery.Title">瞅眼服务器</sys:String>
     <sys:String x:Key="Tools.Test.Title">百宝箱</sys:String>
+    <sys:String x:Key="Tools.RoomList.Title">服务器大厅</sys:String>
+    <sys:String x:Key="Tools.RoomList.Description">读取本地房间目录（默认 http://127.0.0.1:8787/api/rooms）。加入房间由后续的 helper 接管。</sys:String>
+    <sys:String x:Key="Tools.RoomList.SearchHint">搜索房间名、版本、整合包…</sys:String>
+    <sys:String x:Key="Tools.RoomList.Search">搜索</sys:String>
+    <sys:String x:Key="Tools.RoomList.Refresh">刷新</sys:String>
+    <sys:String x:Key="Tools.RoomList.Details">房间详情</sys:String>
+    <sys:String x:Key="Tools.RoomList.Join">加入房间</sys:String>
+    <sys:String x:Key="Tools.RoomList.CopyAddress">复制地址</sys:String>
+    <sys:String x:Key="Tools.RoomList.Empty">还没有房间。启动 mc-room-list 并注册测试房后刷新。</sys:String>
+    <sys:String x:Key="Tools.RoomList.Loading">正在读取房间列表…</sys:String>
+    <sys:String x:Key="Tools.RoomList.Count">共 {0} 个房间</sys:String>
+    <sys:String x:Key="Tools.RoomList.NoSelection">从左侧选择一个房间查看详情。</sys:String>
+    <sys:String x:Key="Tools.RoomList.Offline">无法连接本地房间目录：{0}</sys:String>
+    <sys:String x:Key="Tools.RoomList.JoinNotReady">自动加入 helper 尚未接入。房间地址：{0}</sys:String>
+    <sys:String x:Key="Tools.RoomList.NoAddress">该房间没有可显示的地址。</sys:String>
+    <sys:String x:Key="Tools.RoomList.Copied">已复制房间地址：{0}</sys:String>
+    <sys:String x:Key="Tools.RoomList.Unnamed">未命名房间</sys:String>
+    <sys:String x:Key="Tools.RoomList.InviteCode">邀请码：{0}</sys:String>
+    <sys:String x:Key="Tools.RoomList.Players">人数：{0}/{1}</sys:String>
+    <sys:String x:Key="Tools.RoomList.PlayersSingle">人数：{0}</sys:String>
+    <sys:String x:Key="Tools.RoomList.Hint">左键加入房间，右键查看房间信息。</sys:String>
+    <sys:String x:Key="Tools.RoomList.Column.Room">房间</sys:String>
+    <sys:String x:Key="Tools.RoomList.Column.Version">版本</sys:String>
+    <sys:String x:Key="Tools.RoomList.Column.Modpack">整合包</sys:String>
+    <sys:String x:Key="Tools.RoomList.Column.Host">房主</sys:String>
+    <sys:String x:Key="Tools.RoomList.Column.Players">人数</sys:String>
+    <sys:String x:Key="Tools.RoomList.Column.State">状态</sys:String>
+    <sys:String x:Key="Tools.RoomList.Column.Address">地址</sys:String>
+    <sys:String x:Key="Tools.RoomList.StateOpen">开放</sys:String>
+    <sys:String x:Key="Tools.RoomList.Back">返回列表</sys:String>
+    <sys:String x:Key="Tools.RoomList.Leave">离开房间</sys:String>
+    <sys:String x:Key="Tools.RoomList.RoomInfo">房间信息</sys:String>
+    <sys:String x:Key="Tools.RoomList.Members">成员</sys:String>
+    <sys:String x:Key="Tools.RoomList.GameAddress">加入游戏地址</sys:String>
+    <sys:String x:Key="Tools.RoomList.Joining">正在加入…</sys:String>
+    <sys:String x:Key="Tools.RoomList.Joined">已加入房间</sys:String>
+    <sys:String x:Key="Tools.RoomList.JoinedNotConnected">已进入房间页面；helper 未接入，尚未建立游戏隧道。</sys:String>
 
     <!-- Tools.Test.Achievement -->
 

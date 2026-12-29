@@ -3549,6 +3549,7 @@
 
     <sys:String x:Key="Tools.Error.OperationFailed">A utilities operation failed. See the details below.</sys:String>
     <sys:String x:Key="Tools.Left.Lobby">Lobby</sys:String>
+    <sys:String x:Key="Tools.Left.RoomList">Server lobby</sys:String>
     <sys:String x:Key="Tools.Left.Multiplayer">Multiplayer</sys:String>
     <sys:String x:Key="Tools.Left.Utilities">Utilities</sys:String>
     <sys:String x:Key="Tools.Left.Utilities.Title">Toolbox</sys:String>
@@ -3706,6 +3707,43 @@
     <sys:String x:Key="Tools.Test.LaunchCount.Title">View launch count</sys:String>
     <sys:String x:Key="Tools.Test.ServerQuery.Title">Check server</sys:String>
     <sys:String x:Key="Tools.Test.Title">Utilities</sys:String>
+    <sys:String x:Key="Tools.RoomList.Title">Server lobby</sys:String>
+    <sys:String x:Key="Tools.RoomList.Description">Reads the local room directory (default http://127.0.0.1:8787/api/rooms). Joining will be handled by the helper.</sys:String>
+    <sys:String x:Key="Tools.RoomList.SearchHint">Search room, version, modpack…</sys:String>
+    <sys:String x:Key="Tools.RoomList.Search">Search</sys:String>
+    <sys:String x:Key="Tools.RoomList.Refresh">Refresh</sys:String>
+    <sys:String x:Key="Tools.RoomList.Details">Room details</sys:String>
+    <sys:String x:Key="Tools.RoomList.Join">Join room</sys:String>
+    <sys:String x:Key="Tools.RoomList.CopyAddress">Copy address</sys:String>
+    <sys:String x:Key="Tools.RoomList.Empty">No rooms yet. Start mc-room-list and register a test room, then refresh.</sys:String>
+    <sys:String x:Key="Tools.RoomList.Loading">Loading room list…</sys:String>
+    <sys:String x:Key="Tools.RoomList.Count">{0} rooms</sys:String>
+    <sys:String x:Key="Tools.RoomList.NoSelection">Select a room on the left to view details.</sys:String>
+    <sys:String x:Key="Tools.RoomList.Offline">Cannot reach the local room directory: {0}</sys:String>
+    <sys:String x:Key="Tools.RoomList.JoinNotReady">The join helper is not connected yet. Room address: {0}</sys:String>
+    <sys:String x:Key="Tools.RoomList.NoAddress">This room has no address to show.</sys:String>
+    <sys:String x:Key="Tools.RoomList.Copied">Copied room address: {0}</sys:String>
+    <sys:String x:Key="Tools.RoomList.Unnamed">Unnamed room</sys:String>
+    <sys:String x:Key="Tools.RoomList.InviteCode">Invite code: {0}</sys:String>
+    <sys:String x:Key="Tools.RoomList.Players">Players: {0}/{1}</sys:String>
+    <sys:String x:Key="Tools.RoomList.PlayersSingle">Players: {0}</sys:String>
+    <sys:String x:Key="Tools.RoomList.Hint">Left-click a room to join; right-click to view its info.</sys:String>
+    <sys:String x:Key="Tools.RoomList.Column.Room">Room</sys:String>
+    <sys:String x:Key="Tools.RoomList.Column.Version">Version</sys:String>
+    <sys:String x:Key="Tools.RoomList.Column.Modpack">Modpack</sys:String>
+    <sys:String x:Key="Tools.RoomList.Column.Host">Host</sys:String>
+    <sys:String x:Key="Tools.RoomList.Column.Players">Players</sys:String>
+    <sys:String x:Key="Tools.RoomList.Column.State">State</sys:String>
+    <sys:String x:Key="Tools.RoomList.Column.Address">Address</sys:String>
+    <sys:String x:Key="Tools.RoomList.StateOpen">Open</sys:String>
+    <sys:String x:Key="Tools.RoomList.Back">Back to list</sys:String>
+    <sys:String x:Key="Tools.RoomList.Leave">Leave room</sys:String>
+    <sys:String x:Key="Tools.RoomList.RoomInfo">Room info</sys:String>
+    <sys:String x:Key="Tools.RoomList.Members">Members</sys:String>
+    <sys:String x:Key="Tools.RoomList.GameAddress">Game address</sys:String>
+    <sys:String x:Key="Tools.RoomList.Joining">Joining…</sys:String>
+    <sys:String x:Key="Tools.RoomList.Joined">Joined room</sys:String>
+    <sys:String x:Key="Tools.RoomList.JoinedNotConnected">Entered the room page; the helper is not connected, so no game tunnel was established.</sys:String>
 
     <!-- Tools.Test.Achievement -->
 

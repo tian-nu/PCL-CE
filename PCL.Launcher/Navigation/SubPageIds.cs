@@ -64,6 +64,7 @@ public static class SubPageIds
         "SetupLauncherLanguage");
 
     public static readonly SubPageId ToolsGameLink = new(PageIds.Tools, "ToolsGameLink");
+    public static readonly SubPageId ToolsRoomList = new(PageIds.Tools, "ToolsRoomList");
     public static readonly SubPageId ToolsTest = new(PageIds.Tools, "ToolsTest");
 
     public static readonly SubPageId VersionOverall = new(PageIds.InstanceSetup, "VersionOverall");

@@ -1,0 +1,250 @@
+<ui:MyPageRight xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:vm="using:PCL"
+                xmlns:ui="using:PCL.UI.Controls"
+                xmlns:loc="using:PCL.Core.UI"
+                x:DataType="vm:PageToolsRoomListViewModel"
+                x:CompileBindings="True"
+                x:Class="PCL.Views.Pages.Tools.PageToolsRoomList">
+    <ui:MyScrollViewer x:Name="PanBack"
+                       HorizontalScrollBarVisibility="Disabled"
+                       VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="25,10">
+            <ui:MyCard Margin="0,15"
+                       Title="{loc:Loc Tools.RoomList.Title}">
+                <StackPanel Margin="25,40,25,20"
+                            Spacing="12">
+                    <TextBlock Text="{loc:Loc Tools.RoomList.Description}"
+                               TextWrapping="Wrap"
+                               Opacity="0.72" />
+
+                    <StackPanel IsVisible="{Binding IsListVisible}"
+                                Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto,Auto"
+                              ColumnSpacing="10">
+                            <ui:MyTextBox Grid.Column="0"
+                                          x:Name="TextRoomQuery"
+                                          Text="{Binding Query}"
+                                          HintText="{loc:Loc Tools.RoomList.SearchHint}" />
+                            <ui:MyButton Grid.Column="1"
+                                         MinWidth="96"
+                                         Command="{Binding SearchCommand}"
+                                         Text="{loc:Loc Tools.RoomList.Search}" />
+                            <ui:MyButton Grid.Column="2"
+                                         MinWidth="96"
+                                         Command="{Binding RefreshCommand}"
+                                         Text="{loc:Loc Tools.RoomList.Refresh}" />
+                        </Grid>
+                        <TextBlock Text="{loc:Loc Tools.RoomList.Hint}"
+                                   Opacity="0.62" />
+                        <TextBlock Text="{Binding Status}"
+                                   TextWrapping="Wrap"
+                                   Opacity="0.72" />
+                        <Border Background="{DynamicResource ColorBrush7}"
+                                CornerRadius="4"
+                                Padding="10,6">
+                            <Grid ColumnDefinitions="2*,50,100,65,45,50,125"
+                                  ColumnSpacing="6">
+                                <TextBlock Grid.Column="0"
+                                           Text="{loc:Loc Tools.RoomList.Column.Room}"
+                                           FontWeight="SemiBold" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{loc:Loc Tools.RoomList.Column.Version}"
+                                           FontWeight="SemiBold" />
+                                <TextBlock Grid.Column="2"
+                                           Text="{loc:Loc Tools.RoomList.Column.Modpack}"
+                                           FontWeight="SemiBold" />
+                                <TextBlock Grid.Column="3"
+                                           Text="{loc:Loc Tools.RoomList.Column.Host}"
+                                           FontWeight="SemiBold" />
+                                <TextBlock Grid.Column="4"
+                                           Text="{loc:Loc Tools.RoomList.Column.Players}"
+                                           FontWeight="SemiBold" />
+                                <TextBlock Grid.Column="5"
+                                           Text="{loc:Loc Tools.RoomList.Column.State}"
+                                           FontWeight="SemiBold" />
+                                <TextBlock Grid.Column="6"
+                                           Text="{loc:Loc Tools.RoomList.Column.Address}"
+                                           FontWeight="SemiBold" />
+                            </Grid>
+                        </Border>
+                        <ListBox Grid.Column="0"
+                                 x:Name="RoomList"
+                                 ItemsSource="{Binding Rooms}"
+                                 SelectedItem="{Binding SelectedRoom, Mode=OneWay}"
+                                 SelectionChanged="OnRoomSelectionChanged"
+                                 Tapped="OnRoomTapped"
+                                 ContextRequested="OnRoomContextRequested"
+                                 SelectionMode="Single"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 Padding="0"
+                                 MaxHeight="440"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.Styles>
+                                <Style Selector="ListBoxItem">
+                                    <Setter Property="HorizontalContentAlignment"
+                                            Value="Stretch" />
+                                    <Setter Property="Padding"
+                                            Value="0" />
+                                </Style>
+                            </ListBox.Styles>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource ColorBrush6}"
+                                            BorderThickness="0,0,0,1"
+                                            Padding="10,7">
+                                        <Grid ColumnDefinitions="2*,50,100,65,45,50,125"
+                                              ColumnSpacing="6">
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{Binding Name}"
+                                                       FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding VersionText}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding ModpackText}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="3"
+                                                       Text="{Binding HostText}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="4"
+                                                       Text="{Binding PlayersShort}" />
+                                            <TextBlock Grid.Column="5"
+                                                       Text="{Binding StateText}" />
+                                            <TextBlock Grid.Column="6"
+                                                       Text="{Binding AddressText}"
+                                                       FontFamily="Consolas"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+
+                    <StackPanel IsVisible="{Binding IsInfoVisible}"
+                                Spacing="10">
+                        <TextBlock Text="{loc:Loc Tools.RoomList.RoomInfo}"
+                                   FontSize="18"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding SelectedRoom.Name}"
+                                   FontSize="22"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding SelectedRoom.Summary}"
+                                   Opacity="0.72"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding SelectedRoom.DescriptionText}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding SelectedRoom.TagsText}"
+                                   Opacity="0.72"
+                                   TextWrapping="Wrap" />
+                        <Grid ColumnDefinitions="Auto,*"
+                              RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                              ColumnSpacing="18"
+                              RowSpacing="6">
+                            <TextBlock Grid.Row="0"
+                                       Grid.Column="0"
+                                       Text="{loc:Loc Tools.RoomList.Column.Version}"
+                                       Foreground="{DynamicResource ColorBrushGray4}" />
+                            <TextBlock Grid.Row="0"
+                                       Grid.Column="1"
+                                       Text="{Binding SelectedRoom.VersionText}" />
+                            <TextBlock Grid.Row="1"
+                                       Grid.Column="0"
+                                       Text="{loc:Loc Tools.RoomList.Column.Modpack}"
+                                       Foreground="{DynamicResource ColorBrushGray4}" />
+                            <TextBlock Grid.Row="1"
+                                       Grid.Column="1"
+                                       Text="{Binding SelectedRoom.ModpackText}" />
+                            <TextBlock Grid.Row="2"
+                                       Grid.Column="0"
+                                       Text="{loc:Loc Tools.RoomList.Column.Host}"
+                                       Foreground="{DynamicResource ColorBrushGray4}" />
+                            <TextBlock Grid.Row="2"
+                                       Grid.Column="1"
+                                       Text="{Binding SelectedRoom.HostText}" />
+                            <TextBlock Grid.Row="3"
+                                       Grid.Column="0"
+                                       Text="{loc:Loc Tools.RoomList.Members}"
+                                       Foreground="{DynamicResource ColorBrushGray4}" />
+                            <TextBlock Grid.Row="3"
+                                       Grid.Column="1"
+                                       Text="{Binding SelectedRoom.MembersText}"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="4"
+                                       Grid.Column="0"
+                                       Text="{loc:Loc Tools.RoomList.Column.Address}"
+                                       Foreground="{DynamicResource ColorBrushGray4}" />
+                            <TextBlock Grid.Row="4"
+                                       Grid.Column="1"
+                                       Text="{Binding SelectedRoom.AddressText}"
+                                       FontFamily="Consolas"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="10">
+                            <ui:MyButton MinWidth="120"
+                                         Command="{Binding JoinCommand}"
+                                         CommandParameter="{Binding SelectedRoom}"
+                                         Text="{loc:Loc Tools.RoomList.Join}" />
+                            <ui:MyButton MinWidth="120"
+                                         Command="{Binding BackToListCommand}"
+                                         Text="{loc:Loc Tools.RoomList.Back}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel IsVisible="{Binding IsJoinedVisible}"
+                                Spacing="10">
+                        <TextBlock Text="{loc:Loc Tools.RoomList.Joined}"
+                                   FontSize="18"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding SelectedRoom.Name}"
+                                   FontSize="22"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding SelectedRoom.Summary}"
+                                   Opacity="0.72"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding JoinStatus}"
+                                   TextWrapping="Wrap"
+                                   Opacity="0.8" />
+                        <Grid ColumnDefinitions="Auto,*"
+                              RowDefinitions="Auto,Auto"
+                              ColumnSpacing="18"
+                              RowSpacing="6">
+                            <TextBlock Grid.Row="0"
+                                       Grid.Column="0"
+                                       Text="{loc:Loc Tools.RoomList.Members}"
+                                       Foreground="{DynamicResource ColorBrushGray4}" />
+                            <TextBlock Grid.Row="0"
+                                       Grid.Column="1"
+                                       Text="{Binding MembersText}"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="1"
+                                       Grid.Column="0"
+                                       Text="{loc:Loc Tools.RoomList.GameAddress}"
+                                       Foreground="{DynamicResource ColorBrushGray4}" />
+                            <TextBlock Grid.Row="1"
+                                       Grid.Column="1"
+                                       Text="{Binding JoinAddress}"
+                                       FontFamily="Consolas"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="10">
+                            <ui:MyButton MinWidth="120"
+                                         Command="{Binding CopyAddressCommand}"
+                                         Text="{loc:Loc Tools.RoomList.CopyAddress}" />
+                            <ui:MyButton MinWidth="120"
+                                         Command="{Binding LeaveCommand}"
+                                         Text="{loc:Loc Tools.RoomList.Leave}" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </ui:MyCard>
+        </StackPanel>
+    </ui:MyScrollViewer>
+</ui:MyPageRight>

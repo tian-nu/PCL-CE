@@ -22,11 +22,20 @@ public sealed class ToolsPageModule : IPageModule
             visible: () => !Config.Preference.Hide.ToolsGameLink),
         Sub(
             PageIds.Tools,
+            SubPageIds.ToolsRoomList,
+            "Tools.Left.RoomList",
+            "lucide/server",
+            "multiplayer",
+            1,
+            (sp, _) => ActivatorUtilities.CreateInstance<PageToolsRoomList>(sp),
+            refresh: true),
+        Sub(
+            PageIds.Tools,
             SubPageIds.ToolsTest,
             "Tools.Left.Utilities.Title",
             "lucide/tool-case",
             "utilities",
-            1,
+            2,
             (sp, _) => ActivatorUtilities.CreateInstance<PageToolsTest>(sp),
             () => !Config.Preference.Hide.ToolsTest)
     ];
